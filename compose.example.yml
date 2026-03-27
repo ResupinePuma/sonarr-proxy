@@ -1,0 +1,63 @@
+services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - SONARR_PROXY_ADDR=10.10.10.2
+    volumes:
+      - /path/to/sonarr/data:/config
+      - /path/to/tvseries:/tv #optional
+      - /path/to/downloadclient-downloads:/downloads #optional
+
+      - ./01-startup.sh:/custom-cont-init.d/01-startup.sh
+      - ./certs/skyhook.sonarr.tv.crt:/skyhook.sonarr.tv.crt
+    ports:
+      - 8989:8989
+    restart: unless-stopped
+    networks:
+      sonarr-network:
+        ipv4_address: 10.10.10.3
+
+  sonarrmongo:
+    image: mongo:latest
+    container_name: sonarrmongo
+    restart: always
+    expose:
+      - 27017
+    volumes:
+      mongodata:
+
+  sonarrproxy:
+    image: sonarrproxy
+    container_name: sonarrproxy
+    depends_on:
+      - sonarrmongo
+    expose:
+      - 443
+    volumes:
+      - ./certs/skyhook.sonarr.tv.crt:/certs/skyhook.sonarr.tv.crt
+      - ./certs/skyhook.sonarr.tv.key:/certs/skyhook.sonarr.tv.key
+    environment:
+      - TVDB_API_KEY=${TVDB_API_KEY}
+      - MONGO_URI=mongodb://sonarrmongo:27017
+      - TARGET_LANG=eng
+      - HTTP_PORT=443
+    restart: always
+    networks:
+      sonarr-network:
+        ipv4_address: 10.10.10.2
+
+networks:
+  sonarr-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+          gateway: 10.10.10.1
+
+volumes:
+  mongodata:
+    

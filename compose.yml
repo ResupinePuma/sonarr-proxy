@@ -1,0 +1,17 @@
+version: '3'
+services:
+  sonarrproxy:
+    image: sonarrproxy
+    build: .
+    container_name: sonarrproxy
+    volumes:
+      - ./certs:/certs
+    environment:
+      # - HTTP_PORT=443
+      # - CERT_PATH="./certs/skyhook.sonarr.tv.crt"
+      # - CERT_KEY_PATH="./certs/skyhook.sonarr.tv.key"
+      # - MONGO_URI=mongodb://localhost:27017
+    restart: always
+
+
+    
