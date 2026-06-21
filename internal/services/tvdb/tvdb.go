@@ -24,6 +24,7 @@ type TVDBSeriesBase struct {
 	Slug            string     `json:"slug"`
 	Overviews       LangMap    `json:"overviews"`
 	Translations    LangMap    `json:"translations"`
+	ContentRating   string     `json:"contentRating"`
 	Network         string     `json:"network"`
 	RemoteIDs       []RemoteID `json:"remote_ids"`
 	Thumbnail       string     `json:"thumbnail"`

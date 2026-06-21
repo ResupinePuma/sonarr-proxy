@@ -26,6 +26,7 @@ func MapSeriesBaseToSeries(src tvdb.TVDBSeriesBase) common.Series {
 		FirstAired:       src.FirstAirTime,
 		OriginalNetwork:  src.Network,
 		Network:          src.Network,
+		ContentRating:    src.ContentRating,
 		LastUpdated:      time.Now(),
 		Images:           buildImages(src),
 	}
@@ -33,37 +34,25 @@ func MapSeriesBaseToSeries(src tvdb.TVDBSeriesBase) common.Series {
 	result.TmdbID = extractRemoteIntID(src.RemoteIDs, remoteIDTypeTMDB, "themoviedb", "tmdb")
 	result.ImdbID = extractRemoteStringID(src.RemoteIDs, remoteIDTypeIMDB, "imdb")
 
-	result.AlternativeTitles = buildAlternativeTitles(src)
+	//result.AlternativeTitles = buildAlternativeTitles(src)
 	result.Rating.Value = ""
 	result.Rating.Count = 0
 
 	return result
 }
 
-func buildImages(src tvdb.TVDBSeriesBase) []struct {
-	CoverType string `json:"coverType"`
-	URL       string `json:"url"`
-} {
-	images := make([]struct {
-		CoverType string `json:"coverType"`
-		URL       string `json:"url"`
-	}, 0, 2)
+func buildImages(src tvdb.TVDBSeriesBase) []common.Image {
+	images := make([]common.Image, 0, 2)
 
 	if src.ImageURL != "" {
-		images = append(images, struct {
-			CoverType string `json:"coverType"`
-			URL       string `json:"url"`
-		}{
+		images = append(images, common.Image{
 			CoverType: "poster",
 			URL:       src.ImageURL,
 		})
 	}
 
 	if src.Thumbnail != "" && src.Thumbnail != src.ImageURL {
-		images = append(images, struct {
-			CoverType string `json:"coverType"`
-			URL       string `json:"url"`
-		}{
+		images = append(images, common.Image{
 			CoverType: "fanart",
 			URL:       src.Thumbnail,
 		})
@@ -73,11 +62,11 @@ func buildImages(src tvdb.TVDBSeriesBase) []struct {
 }
 
 func buildAlternativeTitles(src tvdb.TVDBSeriesBase) []struct {
-	Title string `json:"title"`
+	Title string `json:"title,omitempty"`
 } {
 	seen := make(map[string]struct{})
 	titles := make([]struct {
-		Title string `json:"title"`
+		Title string `json:"title,omitempty"`
 	}, 0, len(src.Translations))
 
 	for _, title := range src.Translations {
@@ -91,7 +80,7 @@ func buildAlternativeTitles(src tvdb.TVDBSeriesBase) []struct {
 
 		seen[title] = struct{}{}
 		titles = append(titles, struct {
-			Title string `json:"title"`
+			Title string `json:"title,omitempty"`
 		}{
 			Title: title,
 		})
